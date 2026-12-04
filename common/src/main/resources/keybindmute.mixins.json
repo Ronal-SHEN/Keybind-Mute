@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.keybindmute.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "client": [
+    "KeyMappingAccessor",
+    "KeyMappingMixin",
+    "MinecraftMixin",
+    "PauseScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

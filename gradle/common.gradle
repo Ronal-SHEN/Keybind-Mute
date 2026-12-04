@@ -1,0 +1,62 @@
+// Shared by every target: source layout, Java level, resource templating.
+version = "${mod_version}+${target_label}"
+group = maven_group
+
+def loader = project.ext.loader
+base { archivesName = "${mod_id}-${loader}" }
+
+// Source tree: shared code + loader glue + the version-specific classes for this Minecraft version.
+// versions/<range>/ holds the few classes whose code differs between versions; they must not
+// duplicate classes in common/.
+//   screen-*: Minecraft 26.2 moved setScreen from Minecraft to Minecraft.gui
+//   render-*: Minecraft 26.1 replaced GuiGraphics/render* with GuiGraphicsExtractor/extract*
+def versionRanges = [
+    '1.21.11': ['screen-pre-26.2', 'render-guigraphics'],
+    '26.1.x' : ['screen-pre-26.2', 'render-extractor'],
+    '26.2'   : ['screen-26.2-plus', 'render-extractor'],
+    '26.3'   : ['screen-26.2-plus', 'render-extractor'],
+]
+sourceSets.main {
+    java.srcDirs = [
+        rootProject.file('common/src/main/java'),
+        rootProject.file("loader/${loader}/src/main/java"),
+    ] + versionRanges[target_label].collect { rootProject.file("versions/${it}/java") }
+    resources.srcDirs = [
+        rootProject.file('common/src/main/resources'),
+        rootProject.file("loader/${loader}/src/main/resources"),
+    ]
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(java_version)
+    targetCompatibility = JavaVersion.toVersion(java_version)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = java_version as int
+}
+
+def templateProps = [
+    mod_id         : mod_id,
+    mod_name       : mod_name,
+    mod_version    : project.version,
+    mod_license    : mod_license,
+    mod_authors    : mod_authors,
+    mod_description: mod_description,
+    minecraft_range: minecraft_range,
+    java_version   : java_version,
+    // NeoForge 26.1.2+ deprecated logoFile in favour of iconFile (square icon); older versions only know logoFile.
+    neoforge_icon_key: target_label == '1.21.11' ? 'logoFile' : 'iconFile',
+]
+
+tasks.named('processResources', ProcessResources) {
+    inputs.properties(templateProps)
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', '*.mixins.json']) {
+        expand(templateProps)
+    }
+}
+
+tasks.named('jar', Jar) {
+    from(rootProject.file('LICENSE')) { rename { "LICENSE_${mod_id}" } }
+}

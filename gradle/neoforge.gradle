@@ -1,0 +1,16 @@
+ext.loader = 'neoforge'
+apply from: rootProject.file('gradle/common.gradle')
+
+neoForge {
+    version = neoforge_version
+    runs {
+        client {
+            client()
+            gameDirectory = rootProject.file('run')
+            if (findProperty('selftest')) systemProperty 'keybindmute.selftest', findProperty('selftest')
+        }
+    }
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+}

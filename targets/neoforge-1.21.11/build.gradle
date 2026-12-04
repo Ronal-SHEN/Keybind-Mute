@@ -1,0 +1,10 @@
+plugins { id 'net.neoforged.moddev' }
+
+ext {
+    neoforge_version = '21.11.48'
+    java_version = 21
+    minecraft_range = '[1.21.11,1.22)'
+    target_label = '1.21.11'
+}
+
+apply from: rootProject.file('gradle/neoforge.gradle')

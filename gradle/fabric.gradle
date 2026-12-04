@@ -1,0 +1,41 @@
+ext.loader = 'fabric'
+apply from: rootProject.file('gradle/common.gradle')
+
+// 1.21.11 is the last obfuscated release: it uses the "fabric-loom-remap" plugin with Mojang mappings.
+// 26.x ships unobfuscated, so the plain "fabric-loom" plugin needs no mappings and no remapping.
+def obfuscated = plugins.hasPlugin('net.fabricmc.fabric-loom-remap')
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    if (obfuscated) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    }
+}
+
+loom {
+    if (obfuscated) {
+        // Remap mixins in the bytecode at jar time instead of shipping a refmap,
+        // so one mixin JSON serves every target.
+        mixin { useLegacyMixinAp = false }
+    }
+    // Tells the dev runtime that classes and resources are one mod (production jars need nothing).
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+    runs {
+        client {
+            client()
+            ideConfigGenerated(false)
+            runDir = '../../run'
+            if (findProperty('selftest')) vmArg "-Dkeybindmute.selftest=${findProperty('selftest')}"
+        }
+        remove server
+    }
+}

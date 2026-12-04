@@ -1,0 +1,19 @@
+pluginManagement {
+    repositories {
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        maven { name = 'NeoForged'; url = 'https://maven.neoforged.net/releases' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'keybind-mute'
+
+// One subproject per (loader, Minecraft version) target. Each lives in targets/<loader>-<mc>/
+// and only declares its version numbers; the shared logic is in gradle/fabric.gradle and gradle/neoforge.gradle.
+['fabric', 'neoforge'].each { loader ->
+    ['1.21.11', '26.1', '26.2', '26.3'].each { mc ->
+        include "$loader-$mc"
+        project(":$loader-$mc").projectDir = file("targets/$loader-$mc")
+    }
+}

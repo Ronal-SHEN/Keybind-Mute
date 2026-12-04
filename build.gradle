@@ -1,0 +1,18 @@
+// Plugins are declared once here (apply false) so every subproject shares a single plugin classloader.
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+    id 'net.neoforged.moddev' version "${moddev_version}" apply false
+}
+
+tasks.register('collectJars', Copy) {
+    group = 'build'
+    description = 'Builds every target and copies the release jars into build/libs.'
+    subprojects.each { p ->
+        dependsOn p.tasks.named('build')
+        from(p.layout.buildDirectory.dir('libs')) {
+            exclude '*-sources.jar', '*-dev*.jar'
+        }
+    }
+    into layout.buildDirectory.dir('libs')
+}

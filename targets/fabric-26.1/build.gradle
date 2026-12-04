@@ -1,0 +1,10 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+
+ext {
+    minecraft_version = '26.1'
+    java_version = 25
+    minecraft_range = '>=26.1 <26.2'
+    target_label = '26.1.x'
+}
+
+apply from: rootProject.file('gradle/fabric.gradle')

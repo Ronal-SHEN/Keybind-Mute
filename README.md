@@ -8,11 +8,4 @@ Most of the time you don't actually need every mod's hotkeys at the same moment.
 
 ## Supported versions
 
-| Minecraft | Fabric | NeoForge |
-|-----------|:------:|:--------:|
-| 1.21.11 | ✅ | ✅ |
-| 26.1.x (26.1, 26.1.1, 26.1.2) | ✅ | ✅ |
-| 26.2 | ✅ | ✅ |
-| 26.3 | ✅ | ✅ |
-
-Client-side only: servers don't need it. On Fabric it does not require Fabric API (without Fabric API, the interface is shown in English only).
+Fabric and NeoForge, Minecraft 1.21.11, 26.1.x (26.1, 26.1.1, 26.1.2), 26.2 and 26.3.
